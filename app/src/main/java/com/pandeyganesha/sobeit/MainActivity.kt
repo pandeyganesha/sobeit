@@ -15,6 +15,8 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
@@ -29,14 +31,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import com.pandeyganesha.sobeit.data.scheduleTestNotification
 import com.pandeyganesha.sobeit.data.scheduleMissedHabitSettlement
 import com.pandeyganesha.sobeit.ui.components.AppTopBar
+import com.pandeyganesha.sobeit.ui.components.BottomNavDot
 import com.pandeyganesha.sobeit.ui.components.habits.HabitScreen
 import com.pandeyganesha.sobeit.ui.components.goals.GoalScreen
 import com.pandeyganesha.sobeit.ui.components.todos.TodoScreen
 import com.pandeyganesha.sobeit.ui.components.habits.RepeatType
 import java.time.DayOfWeek
+import kotlin.math.abs
 
 
 class MainActivity : ComponentActivity() {
@@ -86,7 +92,7 @@ fun periodStartDateFor(habit: Habit, date: LocalDate): LocalDate {
 fun SobeitApp(screenToOpen: Screen) {
 
     val pagerState = rememberPagerState(
-        initialPage = Screen.HABITS.ordinal,
+        initialPage = Screen.GOALS.ordinal,
         pageCount = { Screen.entries.size}
     )
     val currentScreen = Screen.entries[pagerState.currentPage]
@@ -124,6 +130,20 @@ fun SobeitApp(screenToOpen: Screen) {
                     registerFabAction = { fabAction = it },
                     modifier = Modifier.padding(innerPadding))
             }
+        }
+        val position = pagerState.currentPage + pagerState.currentPageOffsetFraction
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(
+                5.dp,
+                Alignment.CenterHorizontally
+            ),
+            verticalAlignment = Alignment.Bottom,
+            modifier = Modifier.fillMaxSize()
+                .padding(bottom = 10.dp)
+        ) {
+            repeat(3) { i ->
+                val activeness = (1f - abs(position - i)).coerceIn(0f, 1f)
+                BottomNavDot(activeness) }
         }
     }
 }
